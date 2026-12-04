@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
+</head><body>
+<title>Londres, 4–6 décembre</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a weekend trip for two
+   IDEA a pocket Tube map: each day is a line, each visit a station
+   PICTURE the drawn map of central London with the day's walking line
+   COLOUR land paper, Thames blue, park green; Fri red, Sat blue, Sun green
+   TYPE Hanken Grotesk 800 + 400
+   LAYOUT phone: map sticky on top, timeline below; laptop: map left, timeline right */
+/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: url(images/layers.png);
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: url(images/layers-2x.png);
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: url(images/marker-icon.png);
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10141b);--ink:light-dark(#14181f,#eef1f5);--mute:light-dark(#5b6472,#a3acb9);--line:light-dark(#e3e6ea,#262d38);--soft:light-dark(#f4f5f7,#171d26);--land:light-dark(#f3efe4,#1b2029);--road:light-dark(#ffffff,#2b3240);--water:light-dark(#a9d3ea,#1d3d55);--park:light-dark(#c9e4b5,#1f3a26);--d0:#d6262d;--d1:#1f4fb4;--d2:#0f8a46;--noel:#0f8a46;--gold:#e3a51a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.app{display:grid;grid-template-rows:auto auto 1fr}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(4vw,16px,env(safe-area-inset-right,0px)) 10px max(4vw,16px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+h1 small{display:block;font-size:14px;letter-spacing:0;font-weight:400;color:var(--mute);margin-top:4px}
+.tabs{display:flex;gap:6px}
+.tab{font:inherit;font-weight:800;font-size:15px;border:2px solid var(--c);color:var(--c);background:transparent;border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--c);color:#fff}
+.tab span{font-weight:400}
+#map{height:42svh;min-height:260px;background:var(--land);position:sticky;top:0;z-index:5;border-block:1px solid var(--line)}
+.leaflet-container{font-family:inherit;background:var(--land)}
+.panel{padding:14px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px))}
+.next{display:flex;gap:12px;align-items:center;background:var(--c);color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.next b{font-size:18px;line-height:1.2;display:block}
+.next small{opacity:.9;font-size:14px}
+.next .when{margin-left:auto;text-align:right;font-weight:800;font-size:20px;white-space:nowrap}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0 8px}
+.dayhead h2{margin:0;font-size:22px;letter-spacing:-.01em}
+.dayhead span{color:var(--mute);font-size:14px;white-space:nowrap}
+ol.line{list-style:none;margin:0;padding:0;position:relative}
+.stop{position:relative;display:grid;grid-template-columns:52px 34px minmax(0,1fr);gap:0 10px;padding:0 0 4px}
+.stop::before{content:"";position:absolute;left:71px;top:0;bottom:0;width:6px;background:var(--c)}
+.stop:first-child::before{top:18px}.stop:last-child::before{bottom:calc(100% - 18px)}
+.stop.tube::before{background:repeating-linear-gradient(var(--c) 0 8px,transparent 8px 13px)}
+.time{font-weight:800;font-size:17px;text-align:right;padding-top:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dot{grid-column:2;width:34px;height:34px;border-radius:50%;background:var(--bg);border:5px solid var(--c);position:relative;z-index:1;display:grid;place-items:center;font-weight:800;font-size:13px;cursor:pointer;padding:0;color:var(--ink);font-family:inherit}
+.dot.noel{background:var(--noel);border-color:var(--noel);color:#fff}
+.dot svg{width:16px;height:16px}
+.done .dot{background:var(--c);color:#fff}
+.done .dot.noel{opacity:.6}
+.body{grid-column:3;padding:4px 0 14px}
+.leg{font-size:13px;color:var(--mute);margin:-2px 0 6px}
+.name{display:flex;align-items:flex-start;gap:8px}
+.name h3{margin:0;font-size:18px;line-height:1.25;flex:1;cursor:pointer}
+.done h3{text-decoration:line-through;text-decoration-thickness:2px;color:var(--mute)}
+.chk{flex:none;width:44px;height:30px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--mute);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.done .chk{background:var(--c);border-color:var(--c);color:#fff}
+.tag{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:var(--noel);border-radius:4px;padding:1px 6px;margin-right:4px;vertical-align:2px}
+.tag.opt{background:var(--mute)}
+.note{margin:6px 0 8px;font-size:15px;color:var(--ink)}
+.note ul{margin:0;padding-left:18px}
+.go{display:flex;gap:8px;flex-wrap:wrap}
+.go a{font-size:14px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 12px;min-height:34px;display:inline-flex;align-items:center}
+.stop.hl .body{background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:10px;margin-left:-6px;padding-left:6px}
+details.info{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+details.info summary{font-weight:800;font-size:18px;cursor:pointer}
+details.info li{margin:6px 0}
+.reset{margin-top:12px;font:inherit;font-size:14px;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--mute);cursor:pointer}
+.legend{font-size:13px;color:var(--mute);margin:10px 0 0}
+.pin{width:30px;height:30px;border-radius:50%;background:#fff;border:5px solid var(--c);display:grid;place-items:center;font:800 12px/1 "Hanken Grotesk",sans-serif;color:#14181f;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.pin.noel{background:var(--noel);border-color:#fff;color:#fff}
+.pin.noel svg{width:15px;height:15px}
+.pin.done{background:var(--c);color:#fff}
+.pin.dim{opacity:.35;transform:scale(.75)}
+.pin.sel{outline:4px solid var(--gold)}
+.lbl{font:600 11px/1.1 "Hanken Grotesk",sans-serif;color:var(--mute);white-space:nowrap;text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land)}
+.lbl.big{font-size:13px;font-style:italic;color:light-dark(#3d7fa6,#7fb7da)}
+.lbl.park{color:light-dark(#3d7a2a,#8fca7a)}
+.stn,.mon{position:relative;width:10px;height:10px}
+.stn i{position:absolute;inset:1px;border-radius:50%;background:#fff;border:2px solid #14181f}
+.mon i{position:absolute;inset:0;transform:rotate(45deg) scale(.85);background:var(--gold);border:1.5px solid light-dark(#7a5300,#fff2c4)}
+.stn .lbl,.mon .lbl{position:absolute;left:13px;top:-3px}
+.lbl.m{font-weight:800;color:light-dark(#6b4a00,#f1cf7a)}
+.lbl.s{color:light-dark(#333a45,#c4cbd6)}
+.lbl.hood{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:light-dark(rgba(60,50,30,.45),rgba(230,225,210,.4));transform:translate(-50%,-50%)}
+.lbl.road{font-size:10px;transform:translate(-50%,-50%)}
+.lbl.park{transform:translate(-50%,-50%)}
+#map[data-z="12"] .lbl.road,#map[data-z="13"] .lbl.road,#map[data-z="12"] .stn,#map[data-z="13"] .stn .lbl,#map[data-z="14"] .stn .lbl{display:none}
+#map[data-z="12"] .lbl.m,#map[data-z="12"] .lbl.park,#map[data-z="12"] .lbl.big{display:none}
+#map[data-z="16"] .lbl.hood{display:none}
+#map[data-z="12"] .lbl.hood{font-size:11px}
+.mapbtns{display:flex;flex-direction:column;gap:6px}
+.mapbtns button{font:800 13px/1 "Hanken Grotesk",sans-serif;background:#fff;color:#14181f;border:0;border-radius:8px;padding:9px 11px;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;text-align:left}
+.leaflet-pane path.riv{stroke:var(--water)}
+.me{width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35),0 1px 4px rgba(0,0,0,.4)}
+.leaflet-pane path.meacc{stroke:#1a73e8;fill:#1a73e8;fill-opacity:.12}
+.mapbtns .mebtn{background:#1a73e8;color:#fff}
+.leaflet-pane path.prk{fill:var(--park)}
+.leaflet-pane path.rd{stroke:var(--road)}
+.leaflet-popup-content{margin:10px 12px;font:15px/1.35 "Hanken Grotesk",sans-serif}
+.leaflet-popup-content b{font-size:16px}
+@media(min-width:900px){
+.app{height:100svh;grid-template-columns:minmax(0,1.4fr) minmax(360px,1fr);grid-template-rows:auto 1fr}
+.top{grid-column:1/-1}
+#map{height:auto;position:relative;grid-row:2;border:0;border-top:1px solid var(--line)}
+.panel{overflow:auto;grid-row:2;border-top:1px solid var(--line)}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <h1>Londres<small>4 → 6 décembre 2026 · notre programme</small></h1>
+    <div class="tabs" role="tablist" id="tabs"></div>
+  </header>
+  <div id="map" aria-label="Carte du trajet"></div>
+  <main class="panel" id="panel">
+    <p>Chargement du programme…</p>
+  </main>
+</div>
+
+<script>window.LDN_HOSTED=true</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+{
+const TREE='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0l1 2.2 2.3.2-1.8 1.5.6 2.3L8 5 5.9 6.2l.6-2.3L4.7 2.4 7 2.2zM8 5.5l3.5 4H10l3 3.5H9V16H7v-3H3l3-3.5H4.5z"/></svg>';
+const DAYS=[
+ {key:'ven',short:'Ven',date:'2026-12-04',title:'Vendredi 4 décembre',sub:'South Kensington → Notting Hill → Regent Street'},
+ {key:'sam',short:'Sam',date:'2026-12-05',title:'Samedi 5 décembre',sub:'Regent Street → Bloomsbury → Westminster → St James’s'},
+ {key:'dim',short:'Dim',date:'2026-12-06',title:'Dimanche 6 décembre',sub:'La City → Tower Bridge → London Bridge'}
+];
+// via = points intermédiaires depuis l'étape précédente, mode tube = trajet en métro conseillé
+const S=[
+ {d:0,id:'v1',n:'South Kensington',ll:[51.4941,-0.1738],note:['Depuis la station, le tunnel piéton « Museums » mène à l’abri jusqu’au musée.']},
+ {d:0,id:'v2',t:'14:00',n:'Natural History Museum',ll:[51.4958,-0.1765],via:[[51.4948,-0.1741],[51.4957,-0.1748]],note:['Entrée gratuite. Réserver un créneau gratuit sur nhm.ac.uk évite la file.','Ferme vers 17h50. À voir : le grand hall (squelette de baleine) et la galerie des dinosaures.','Patinoire de Noël devant le musée (payante).']},
+ {d:0,id:'v3',n:'Notting Hill · Portobello Road',ll:[51.5150,-0.2045],via:[[51.4975,-0.1745],[51.5013,-0.1738],[51.5030,-0.1775],[51.5058,-0.1848],[51.5072,-0.1878],[51.5093,-0.1888],[51.5092,-0.1940],[51.5090,-0.1966],[51.5104,-0.1990],[51.5118,-0.2010]],note:['Environ 50 min à pied par Kensington Gardens. Sinon métro : South Kensington → Notting Hill Gate (Circle ou District), 3 arrêts.','Il fait nuit vers 16h (coucher du soleil ~15h50).','Maisons colorées sur Portobello Road et Lancaster Road. Le grand marché, c’est le samedi.']},
+ {d:0,id:'v4',t:'20:00',n:'Regent Street · Hamleys',ll:[51.5129,-0.1404],mode:'tube',via:[[51.5118,-0.2010],[51.5090,-0.1966],[51.5103,-0.1880],[51.5119,-0.1756],[51.5133,-0.1589],[51.5144,-0.1494],[51.5152,-0.1415]],addr:'188-196 Regent St, London W1B 5BT',note:['Métro direct : Notting Hill Gate → Oxford Circus, ligne Central (rouge), environ 10 min. Puis 3 min à pied.','Hamleys : 7 étages de jouets. Vérifier l’heure de fermeture sur hamleys.com.','Les illuminations de Noël sont au-dessus de Regent Street : la plus belle vue est en remontant vers Oxford Circus.']},
+ {d:0,id:'v5',n:'Carnaby Street',opt:1,ll:[51.5132,-0.1389],via:[[51.5126,-0.1398],[51.5128,-0.1387]],note:['À 2 min derrière Hamleys par Ganton Street. Décor de Noël suspendu au-dessus de la rue.']},
+
+ {d:1,id:'s1',t:'09:50',n:'Regent Street · Hamleys',ll:[51.5129,-0.1404],addr:'188-196 Regent St, London W1B 5BT',note:['Le samedi la foule arrive vite : venir tôt, c’est le bon plan.','Métro : Oxford Circus ou Piccadilly Circus.']},
+ {d:1,id:'s2',n:'Carnaby Street',ll:[51.5132,-0.1389],via:[[51.5126,-0.1398],[51.5128,-0.1387]],note:['Rue piétonne de boutiques avec son décor de Noël. Ruelle Kingly Court juste à côté pour un café.']},
+ {d:1,id:'s3',n:'Oxford Street',ll:[51.5152,-0.1415],via:[[51.5146,-0.1393],[51.5150,-0.1402]],note:['Très bondé le samedi. Les vitrines de Noël de Selfridges sont à 10 min à pied vers l’ouest si vous voulez faire le détour.']},
+ {d:1,id:'s4',n:'Bloomsbury · British Museum',opt:1,ll:[51.5191,-0.1270],via:[[51.5157,-0.1370],[51.5163,-0.1310],[51.5170,-0.1298],[51.5182,-0.1282]],note:['Entrée gratuite, ouvre à 10h, toilettes gratuites.','En 30 min : la pierre de Rosette (salle 4) et les momies (salles 62-63).','Garder une marge : rendez-vous à la National Gallery à 12h45, à 15 min à pied.']},
+ {d:1,id:'s5',t:'12:45',n:'National Gallery',ll:[51.5089,-0.1283],via:[[51.5178,-0.1272],[51.5163,-0.1268],[51.5146,-0.1290],[51.5118,-0.1291],[51.5097,-0.1280]],addr:'Trafalgar Square, London WC2N 5DN',note:['Collection permanente gratuite. Toilettes gratuites.','À ne pas manquer : Les Tournesols de Van Gogh.','Belle vue sur Trafalgar Square et Big Ben depuis les marches.']},
+ {d:1,id:'s6',n:'Leicester Square',noel:1,ll:[51.5103,-0.1301],via:[[51.5096,-0.1290]],note:['Marché de Noël en chalets. On paie presque partout par carte.']},
+ {d:1,id:'s7',n:'Chinatown',ll:[51.5114,-0.1316],via:[[51.5109,-0.1306]],note:['Gerrard Street et ses portes chinoises. Bonne étape pour manger ou prendre un snack.']},
+ {d:1,id:'s8',n:'Covent Garden',ll:[51.5117,-0.1229],via:[[51.5118,-0.1302],[51.5122,-0.1272],[51.5120,-0.1245]],note:['Grand sapin et décorations dans le marché couvert. Artistes de rue sur la place, côté église.']},
+ {d:1,id:'s9',n:'Big Ben et le Parlement',ll:[51.5007,-0.1246],via:[[51.5100,-0.1225],[51.5085,-0.1256],[51.5076,-0.1272],[51.5050,-0.1265],[51.5020,-0.1262],[51.5010,-0.1252]],note:['Environ 20 min à pied par le Strand et Whitehall.','La meilleure photo : depuis Westminster Bridge ou l’autre rive, côté London Eye.']},
+ {d:1,id:'s10',n:'Westminster Abbey',ll:[51.4994,-0.1273],via:[[51.5005,-0.1265]],note:['De l’extérieur c’est gratuit. Visite intérieure payante (environ 30 £).']},
+ {d:1,id:'s11',n:'St James’s Park',ll:[51.5031,-0.1340],via:[[51.5005,-0.1292],[51.5018,-0.1311]],note:['Depuis le petit pont au milieu du lac : Buckingham d’un côté, Whitehall de l’autre.','Les pélicans du parc sont nourris vers 14h30 près de Duck Island.']},
+ {d:1,id:'s12',n:'Buckingham Palace',ll:[51.5014,-0.1410],via:[[51.5030,-0.1380],[51.5021,-0.1402]],note:['La relève de la garde n’a pas lieu tous les jours en hiver : voir le calendrier sur householddivision.org.uk.']},
+ {d:1,id:'s13',n:'Green Park',ll:[51.5045,-0.1440],via:[[51.5028,-0.1420]],note:['Station Green Park juste au nord du parc (lignes Jubilee, Piccadilly, Victoria) pour rentrer.']},
+
+ {d:2,id:'d1',n:'La City · Bank',ll:[51.5135,-0.0889],note:['Le dimanche la City est presque vide : parfait pour photographier les gratte-ciels (Gherkin, Walkie-Talkie).','Métro : Bank ou Monument.']},
+ {d:2,id:'d2',n:'Leadenhall Market',ll:[51.5128,-0.0835],via:[[51.5133,-0.0870],[51.5130,-0.0850]],note:['Galeries victoriennes décorées pour Noël. Le week-end la plupart des boutiques sont fermées, mais on peut traverser.']},
+ {d:2,id:'d3',n:'St Katharine Docks',ll:[51.5067,-0.0717],via:[[51.5120,-0.0810],[51.5105,-0.0790],[51.5100,-0.0765],[51.5085,-0.0740],[51.5075,-0.0725]],note:['Petit détour autour du port de plaisance, calme, avec des cafés autour du bassin.','La Tour de Londres est juste à côté.']},
+ {d:2,id:'d4',n:'Tower Bridge',ll:[51.5055,-0.0754],via:[[51.5068,-0.0740],[51.5062,-0.0752]],note:['Traverser à pied est gratuit. Les heures de levée du pont sont sur towerbridge.org.uk.']},
+ {d:2,id:'d5',n:'Christmas by the River',noel:1,ll:[51.5057,-0.0840],via:[[51.5040,-0.0757],[51.5045,-0.0775],[51.5052,-0.0805]],note:['Marché de Noël gratuit le long de la Tamise, entre Tower Bridge et London Bridge.']},
+ {d:2,id:'d6',n:'London Bridge',ll:[51.5079,-0.0877],via:[[51.5062,-0.0865],[51.5070,-0.0876]],note:['Vue sur Tower Bridge d’un côté et sur le Shard juste derrière.']},
+ {d:2,id:'d7',n:'Borough Market',ll:[51.5055,-0.0910],via:[[51.5060,-0.0880],[51.5056,-0.0895]],note:['Marché alimentaire. Le dimanche il ferme plus tôt (vers 16h, à vérifier) : ne pas arriver trop tard.']}
+];
+const INFO=['Métro et bus : pas de ticket, on paie en sans contact (carte bancaire ou téléphone). Chacun sa propre carte ; le prix est plafonné par jour automatiquement.','En traversant, regarder à droite d’abord (« LOOK RIGHT » est écrit au sol).','Urgences : 999 (le 112 marche aussi).','Les grands musées (Natural History Museum, British Museum, National Gallery) sont gratuits, avec toilettes gratuites.','Il fait nuit vers 16h début décembre.','Au restaurant, le service (12,5 %) est souvent déjà sur l’addition.','Prises électriques anglaises : prévoir un adaptateur.'];
+
+// ---------- état ----------
+let done={};try{done=JSON.parse(localStorage.getItem('ldn-done')||'{}')||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('ldn-done',JSON.stringify(done))}catch(e){}};
+const ldnNow=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const g=t=>p.find(x=>x.type===t).value;return{date:`${g('year')}-${g('month')}-${g('day')}`,min:+g('hour')*60+ +g('minute')}};
+let day=Math.max(0,DAYS.findIndex(x=>x.date===ldnNow().date));
+try{const h=location.hash.slice(1);const i=DAYS.findIndex(x=>x.key===h);if(i>=0)day=i}catch(e){}
+const color=d=>getComputedStyle(document.documentElement).getPropertyValue('--d'+d).trim();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hhmm=t=>t?t.replace(':','h'):'';
+const dist=(a,b)=>{const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const pathOf=(s,i,arr)=>{const prev=arr[i-1];if(!prev)return null;return [prev.ll,...(s.via||[]),s.ll]};
+const legText=(s,i,arr)=>{const p=pathOf(s,i,arr);if(!p)return '';if(s.mode==='tube')return 'Métro conseillé';let m=0;for(let k=1;k<p.length;k++)m+=dist(p[k-1],p[k]);const min=Math.max(2,Math.round(m*1.15/75));return `≈ ${min} min à pied · ${(m*1.15/1000).toFixed(1).replace('.',',')} km`};
+const gmaps=s=>`https://www.google.com/maps/dir/?api=1&destination=${s.ll[0]},${s.ll[1]}&travelmode=walking`;
+const cmap=s=>`https://citymapper.com/directions?endcoord=${s.ll[0]},${s.ll[1]}&endname=${encodeURIComponent(s.n)}`;
+
+// ---------- liste ----------
+const tabs=document.getElementById('tabs'),panel=document.getElementById('panel');
+function renderTabs(){tabs.innerHTML=DAYS.map((x,i)=>`<button class="tab" role="tab" style="--c:var(--d${i})" aria-selected="${i===day}" data-d="${i}">${x.short} <span>${x.date.slice(8)}</span></button>`).join('')}
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;day=+b.dataset.d;try{history.replaceState(null,'','#'+DAYS[day].key)}catch(er){}render(true)});
+function nextStop(list){const now=ldnNow();const todayIdx=DAYS.findIndex(x=>x.date===now.date);const s=list.find(x=>!done[x.id]);if(!s)return null;let when='';if(s.t&&todayIdx===day){const [h,m]=s.t.split(':').map(Number);const diff=h*60+m-now.min;when=diff>0?(diff>=60?`dans ${Math.floor(diff/60)}h${String(diff%60).padStart(2,'0')}`:`dans ${diff} min`):(diff>-30?'maintenant':'en retard ?')}else if(s.t)when=hhmm(s.t);return{s,when}}
+function renderPanel(){const list=S.filter(x=>x.d===day);const D=DAYS[day];const n=nextStop(list);const nb=list.filter(x=>done[x.id]).length;
+panel.style.setProperty('--c',`var(--d${day})`);
+panel.innerHTML=`${n?`<div class="next" style="--c:var(--d${day})"><div><small>Prochaine étape</small><b>${esc(n.s.n)}</b></div>${n.when?`<div class="when">${esc(n.when)}</div>`:''}</div>`:`<div class="next" style="--c:var(--d${day})"><div><small>Journée terminée</small><b>Tout est coché, bravo</b></div></div>`}
+<div class="dayhead"><h2>${D.title}</h2><span>${nb}/${list.length} faits</span></div>
+<ol class="line">${list.map((s,i)=>`<li class="stop${done[s.id]?' done':''}${s.mode==='tube'?' tube':''}" id="st-${s.id}">
+<div class="time">${hhmm(s.t)}</div>
+<button class="dot${s.noel?' noel':''}" data-fly="${s.id}" aria-label="Voir sur la carte">${s.noel?TREE:i+1}</button>
+<div class="body">${i?`<div class="leg">${esc(legText(s,i,list))}</div>`:''}
+<div class="name"><h3 data-fly="${s.id}">${s.noel?'<span class="tag">Marché de Noël</span>':''}${s.opt?'<span class="tag opt">Option</span>':''}${esc(s.n)}</h3><button class="chk" data-chk="${s.id}" aria-pressed="${!!done[s.id]}">${done[s.id]?'✓ Fait':'Fait'}</button></div>
+${s.addr?`<div class="leg">${esc(s.addr)}</div>`:''}
+<div class="note"><ul>${s.note.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+<div class="go"><a href="${gmaps(s)}" target="_blank" rel="noopener">Y aller · Google Maps</a><a href="${cmap(s)}" target="_blank" rel="noopener">Citymapper</a></div>
+</div></li>`).join('')}</ol>
+<p class="legend">Trait plein : à pied · pointillés : métro. Les trajets sont tracés à la main, à quelques dizaines de mètres près : pour vous guider pas à pas, utilisez « Y aller ».</p>
+<details class="info"><summary>Infos pratiques</summary><ul>${INFO.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
+<button class="reset" id="reset">Décocher toute la journée</button>`}
+panel.addEventListener('click',e=>{const c=e.target.closest('[data-chk]');if(c){const id=c.dataset.chk;if(done[id])delete done[id];else done[id]=1;save();render(false);return}
+const f=e.target.closest('[data-fly]');if(f){focusStop(f.dataset.fly);return}
+if(e.target.id==='reset'){S.filter(x=>x.d===day).forEach(x=>delete done[x.id]);save();render(false)}});
+
+// ---------- carte ----------
+let map=null,layer=null,markers={},river=null;
+const meters=z=>97440/2**z;
+function base(){
+ const ST={ndg:[51.5091,-0.1966,'Notting Hill Gate'],hpk:[51.5075,-0.2060,'Holland Park'],shb:[51.5046,-0.2187,'Shepherd’s Bush'],qwy:[51.5107,-0.1871,'Queensway'],lgt:[51.5119,-0.1756,'Lancaster Gate'],mba:[51.5136,-0.1586,'Marble Arch'],bst:[51.5142,-0.1494,'Bond Street'],oxc:[51.5152,-0.1415,'Oxford Circus'],tcr:[51.5165,-0.1310,'Tottenham Court Road'],hol:[51.5174,-0.1201,'Holborn'],chl:[51.5185,-0.1111,'Chancery Lane'],stp:[51.5146,-0.0973,'St Paul’s'],bnk:[51.5133,-0.0886,'Bank'],lst:[51.5178,-0.0823,'Liverpool Street'],hsk:[51.5009,-0.1925,'High Street Kensington'],glr:[51.4945,-0.1829,'Gloucester Road'],sks:[51.4941,-0.1738,'South Kensington'],slq:[51.4924,-0.1565,'Sloane Square'],vic:[51.4965,-0.1447,'Victoria'],sjp:[51.4994,-0.1335,'St James’s Park'],wst:[51.5010,-0.1254,'Westminster'],emb:[51.5074,-0.1223,'Embankment'],tem:[51.5111,-0.1141,'Temple'],bfr:[51.5120,-0.1039,'Blackfriars'],mhs:[51.5122,-0.0940,'Mansion House'],cst:[51.5113,-0.0904,'Cannon Street'],mon:[51.5108,-0.0863,'Monument'],twh:[51.5098,-0.0766,'Tower Hill'],ald:[51.5143,-0.0755,'Aldgate'],aee:[51.5152,-0.0722,'Aldgate East'],wch:[51.5195,-0.0599,'Whitechapel'],bay:[51.5122,-0.1879,'Bayswater'],pad:[51.5154,-0.1755,'Paddington'],edg:[51.5199,-0.1679,'Edgware Road'],bak:[51.5226,-0.1571,'Baker Street'],gps:[51.5238,-0.1439,'Great Portland St'],eus:[51.5258,-0.1359,'Euston Square'],kgx:[51.5308,-0.1238,'King’s Cross St Pancras'],far:[51.5203,-0.1053,'Farringdon'],bar:[51.5204,-0.0979,'Barbican'],moo:[51.5186,-0.0886,'Moorgate'],erc:[51.4920,-0.1934,'Earl’s Court'],kni:[51.5015,-0.1607,'Knightsbridge'],hpc:[51.5027,-0.1527,'Hyde Park Corner'],grp:[51.5067,-0.1428,'Green Park'],pic:[51.5098,-0.1342,'Piccadilly Circus'],lsq:[51.5113,-0.1281,'Leicester Square'],cvg:[51.5129,-0.1243,'Covent Garden'],rsq:[51.5230,-0.1244,'Russell Square'],wat:[51.5036,-0.1143,'Waterloo'],swk:[51.5041,-0.1052,'Southwark'],lbr:[51.5052,-0.0864,'London Bridge'],ber:[51.4979,-0.0637,'Bermondsey'],bor:[51.5011,-0.0943,'Borough'],eel:[51.4943,-0.1001,'Elephant & Castle'],eun:[51.5282,-0.1337,'Euston'],wrs:[51.5247,-0.1384,'Warren Street'],goo:[51.5205,-0.1347,'Goodge Street'],chx:[51.5080,-0.1247,'Charing Cross'],ken:[51.4884,-0.1053,'Kennington'],ang:[51.5322,-0.1058,'Angel'],ols:[51.5263,-0.0873,'Old Street'],rgp:[51.5234,-0.1466,'Regent’s Park'],mar:[51.5225,-0.1631,'Marylebone'],lmn:[51.4991,-0.1115,'Lambeth North'],pim:[51.4893,-0.1334,'Pimlico'],vxl:[51.4861,-0.1253,'Vauxhall'],cwf:[51.5036,-0.0195,'Canary Wharf'],cnw:[51.4982,-0.0502,'Canada Water']};
+ const LINES=[
+  ['Central','#dc241f','shb hpk ndg qwy lgt mba bst oxc tcr hol chl stp bnk lst'],
+  ['Piccadilly','#0019a8','erc glr sks kni hpc grp pic lsq cvg hol rsq kgx'],
+  ['District','#00782a','erc glr sks slq vic sjp wst emb tem bfr mhs cst mon twh aee wch'],
+  ['Circle','#ffd300','glr hsk ndg bay pad edg bak gps eus kgx far bar moo lst ald twh'],
+  ['Jubilee','#a0a5a9','bak bst grp wst wat swk lbr ber cnw cwf'],
+  ['Victoria','#0098d4','kgx eun wrs oxc grp vic pim vxl'],
+  ['Northern','#555555','eun wrs goo tcr lsq chx emb wat ken'],
+  ['Northern','#555555','kgx ang ols moo bnk lbr bor eel ken'],
+  ['Bakerloo','#b36305','pad edg mar bak rgp oxc pic chx emb wat lmn eel'],
+  ['Elizabeth','#6950a1','pad bst tcr far lst wch']];
+ const THAMES=[[51.4920,-0.2420],[51.4880,-0.2300],[51.4790,-0.2260],[51.4720,-0.2220],[51.4669,-0.2130],[51.4640,-0.2000],[51.4651,-0.1878],[51.4718,-0.1800],[51.4770,-0.1770],[51.4818,-0.1724],[51.4826,-0.1665],[51.4845,-0.1497],[51.4855,-0.1445],[51.4868,-0.1320],[51.4880,-0.1265],[51.4945,-0.1230],[51.5008,-0.1218],[51.5040,-0.1210],[51.5065,-0.1203],[51.5087,-0.1169],[51.5095,-0.1100],[51.5098,-0.1045],[51.5096,-0.0985],[51.5085,-0.0945],[51.5079,-0.0877],[51.5068,-0.0810],[51.5055,-0.0754],[51.5045,-0.0680],[51.5040,-0.0580],[51.5060,-0.0470],[51.5085,-0.0380],[51.5070,-0.0290],[51.4990,-0.0240],[51.4900,-0.0170],[51.4855,-0.0080],[51.4880,0.0010],[51.4960,0.0060],[51.5040,0.0060],[51.5080,0.0040],[51.5070,0.0160],[51.5020,0.0280],[51.5000,0.0450]];
+ const PARKS=[
+  {n:'Hyde Park',ll:[51.5080,-0.1640],p:[[51.5112,-0.1880],[51.5128,-0.1600],[51.5133,-0.1585],[51.5030,-0.1515],[51.5022,-0.1600],[51.5016,-0.1750],[51.5013,-0.1880]]},
+  {n:'Kensington Gardens',ll:[51.5055,-0.1800]},
+  {n:'Green Park',ll:[51.5047,-0.1448],p:[[51.5035,-0.1495],[51.5072,-0.1420],[51.5058,-0.1395],[51.5018,-0.1408],[51.5022,-0.1450]]},
+  {n:'St James’s Park',ll:[51.5022,-0.1345],p:[[51.5028,-0.1400],[51.5058,-0.1310],[51.5045,-0.1285],[51.5010,-0.1295],[51.5003,-0.1385]]},
+  {n:'Holland Park',ll:[51.5028,-0.2030],p:[[51.5060,-0.2060],[51.5055,-0.1995],[51.5000,-0.1990],[51.4995,-0.2060]]},
+  {n:'Regent’s Park',ll:[51.5285,-0.1535],p:[[51.5350,-0.1620],[51.5372,-0.1500],[51.5330,-0.1450],[51.5250,-0.1445],[51.5228,-0.1470],[51.5225,-0.1560],[51.5270,-0.1640]]},
+  {n:'Primrose Hill',ll:[51.5395,-0.1605],p:[[51.5420,-0.1650],[51.5420,-0.1560],[51.5372,-0.1550],[51.5370,-0.1640]]},
+  {n:'Battersea Park',ll:[51.4795,-0.1570],p:[[51.4835,-0.1650],[51.4840,-0.1500],[51.4765,-0.1490],[51.4760,-0.1650]]},
+  {n:'Greenwich Park',ll:[51.4770,-0.0010],p:[[51.4810,-0.0060],[51.4810,0.0050],[51.4730,0.0060],[51.4730,-0.0060]]},
+  {n:'Victoria Park',ll:[51.5365,-0.0400],p:[[51.5400,-0.0530],[51.5420,-0.0300],[51.5340,-0.0260],[51.5325,-0.0480]]}];
+ const ROADS=[
+  ['Oxford Street',[[51.5133,-0.1589],[51.5144,-0.1494],[51.5152,-0.1418],[51.5163,-0.1310]]],
+  ['Regent Street',[[51.5180,-0.1435],[51.5152,-0.1418],[51.5129,-0.1404],[51.5110,-0.1380],[51.5100,-0.1345]]],
+  ['Piccadilly',[[51.5100,-0.1345],[51.5075,-0.1420],[51.5030,-0.1515]]],
+  ['Bayswater Road',[[51.5090,-0.1966],[51.5103,-0.1880],[51.5119,-0.1756],[51.5133,-0.1589]]],
+  ['Holland Park Avenue',[[51.5046,-0.2187],[51.5075,-0.2060],[51.5090,-0.1966]]],
+  ['Kensington Road',[[51.5013,-0.1880],[51.5016,-0.1750],[51.5022,-0.1600],[51.5030,-0.1515]]],
+  ['Kensington High Street',[[51.4985,-0.2060],[51.5009,-0.1925],[51.5013,-0.1880]]],
+  ['Cromwell Road',[[51.4945,-0.1950],[51.4958,-0.1765],[51.4965,-0.1700],[51.4985,-0.1650]]],
+  ['Brompton Road',[[51.4965,-0.1700],[51.4990,-0.1640],[51.5015,-0.1607]]],
+  ['Exhibition Road',[[51.4941,-0.1738],[51.5013,-0.1738]]],
+  ['Sloane Street',[[51.4924,-0.1565],[51.5015,-0.1590]]],
+  ['King’s Road',[[51.4924,-0.1565],[51.4880,-0.1680],[51.4840,-0.1800]]],
+  ['Park Lane',[[51.5133,-0.1589],[51.5070,-0.1530],[51.5030,-0.1515]]],
+  ['Edgware Road',[[51.5133,-0.1589],[51.5199,-0.1679],[51.5260,-0.1750]]],
+  ['Marylebone Road',[[51.5199,-0.1679],[51.5226,-0.1571],[51.5238,-0.1439],[51.5258,-0.1359]]],
+  ['Euston Road',[[51.5258,-0.1359],[51.5282,-0.1337],[51.5308,-0.1238],[51.5322,-0.1058]]],
+  ['Baker Street',[[51.5226,-0.1571],[51.5150,-0.1560]]],
+  ['Tottenham Court Road',[[51.5163,-0.1310],[51.5247,-0.1384]]],
+  ['Portobello Road',[[51.5104,-0.1990],[51.5118,-0.2010],[51.5150,-0.2045],[51.5190,-0.2075]]],
+  ['Charing Cross Road',[[51.5163,-0.1310],[51.5118,-0.1291],[51.5089,-0.1283]]],
+  ['Shaftesbury Avenue',[[51.5100,-0.1345],[51.5125,-0.1300],[51.5163,-0.1268]]],
+  ['High Holborn',[[51.5163,-0.1268],[51.5174,-0.1201],[51.5185,-0.1111]]],
+  ['Kingsway',[[51.5174,-0.1201],[51.5130,-0.1180]]],
+  ['Strand',[[51.5076,-0.1272],[51.5085,-0.1256],[51.5110,-0.1180],[51.5130,-0.1120]]],
+  ['Whitehall',[[51.5076,-0.1272],[51.5050,-0.1265],[51.5010,-0.1260]]],
+  ['The Mall',[[51.5068,-0.1290],[51.5040,-0.1360],[51.5020,-0.1408]]],
+  ['Victoria Street',[[51.4996,-0.1290],[51.4975,-0.1380],[51.4965,-0.1447]]],
+  ['Grosvenor Place',[[51.5027,-0.1527],[51.4980,-0.1470]]],
+  ['Millbank',[[51.4996,-0.1250],[51.4890,-0.1270]]],
+  ['Fleet Street',[[51.5130,-0.1120],[51.5140,-0.1030],[51.5138,-0.0990],[51.5135,-0.0889]]],
+  ['Cannon Street',[[51.5138,-0.0990],[51.5115,-0.0910],[51.5108,-0.0863]]],
+  ['Bishopsgate',[[51.5135,-0.0889],[51.5150,-0.0820],[51.5230,-0.0780]]],
+  ['Fenchurch Street',[[51.5120,-0.0860],[51.5115,-0.0780],[51.5098,-0.0766]]],
+  ['City Road',[[51.5186,-0.0886],[51.5263,-0.0873],[51.5322,-0.1058]]],
+  ['Whitechapel Road',[[51.5143,-0.0755],[51.5195,-0.0599]]],
+  ['Victoria Embankment',[[51.5008,-0.1235],[51.5065,-0.1218],[51.5090,-0.1150],[51.5103,-0.1045]]],
+  ['Borough High Street',[[51.5068,-0.0873],[51.5011,-0.0943],[51.4943,-0.1001]]],
+  ['Tooley Street',[[51.5052,-0.0864],[51.5030,-0.0750]]],
+  ['Tower Bridge Road',[[51.5040,-0.0757],[51.4950,-0.0780]]],
+  ['Westminster Bridge Road',[[51.5008,-0.1195],[51.4991,-0.1115],[51.4943,-0.1001]]],
+  ['Waterloo Road',[[51.5072,-0.1155],[51.5036,-0.1143],[51.4943,-0.1001]]],
+  ['Blackfriars Road',[[51.5080,-0.1050],[51.4990,-0.1040],[51.4943,-0.1001]]],
+  ['Gower Street',[[51.5170,-0.1310],[51.5250,-0.1340]]]];
+ const BRIDGES=[[[51.5008,-0.1242],[51.5008,-0.1195]],[[51.4945,-0.1250],[51.4945,-0.1205]],[[51.4870,-0.1285],[51.4880,-0.1250]],[[51.5100,-0.1180],[51.5072,-0.1155]],[[51.5110,-0.1040],[51.5080,-0.1050]],[[51.5105,-0.0985],[51.5080,-0.0990]],[[51.5097,-0.0945],[51.5072,-0.0942]],[[51.5090,-0.0880],[51.5068,-0.0873]],[[51.5068,-0.0753],[51.5040,-0.0757]],[[51.4855,-0.1500],[51.4830,-0.1495]],[[51.4836,-0.1668],[51.4815,-0.1660]]];
+ const HOODS=[['Notting Hill',51.5140,-0.2000],['Kensington',51.4990,-0.1900],['Chelsea',51.4870,-0.1700],['Knightsbridge',51.4995,-0.1650],['Belgravia',51.4970,-0.1530],['Mayfair',51.5100,-0.1480],['Marylebone',51.5190,-0.1510],['Paddington',51.5170,-0.1800],['Soho',51.5135,-0.1340],['Fitzrovia',51.5195,-0.1380],['Bloomsbury',51.5215,-0.1260],['Covent Garden',51.5125,-0.1215],['Westminster',51.4975,-0.1330],['Pimlico',51.4890,-0.1400],['Holborn',51.5180,-0.1150],['La City',51.5155,-0.0930],['Southwark',51.5020,-0.1000],['Lambeth',51.4950,-0.1160],['Bermondsey',51.4990,-0.0750],['Whitechapel',51.5170,-0.0650],['Shoreditch',51.5260,-0.0790],['Islington',51.5370,-0.1030],['Camden',51.5410,-0.1430],['King’s Cross',51.5345,-0.1240],['Battersea',51.4730,-0.1600],['Canary Wharf',51.5000,-0.0170],['Greenwich',51.4810,-0.0100],['Hammersmith',51.4930,-0.2250]];
+ const MON=[['Big Ben',51.5007,-0.1246],['London Eye',51.5033,-0.1196],['Buckingham Palace',51.5014,-0.1419],['Tour de Londres',51.5081,-0.0759],['Cathédrale St Paul',51.5138,-0.0984],['The Shard',51.5045,-0.0865],['Gherkin',51.5145,-0.0803],['Tate Modern',51.5076,-0.0994],['British Museum',51.5194,-0.1270],['Marble Arch',51.5131,-0.1589],['Piccadilly Circus',51.5100,-0.1345],['Trafalgar Square',51.5080,-0.1281],['Harrods',51.4994,-0.1632],['Royal Albert Hall',51.5010,-0.1774],['Kensington Palace',51.5058,-0.1877],['V&A',51.4966,-0.1722],['Westminster Abbey',51.4994,-0.1273],['St Pancras',51.5305,-0.1260],['Somerset House',51.5110,-0.1172],['Borough Market',51.5055,-0.0910],['Selfridges',51.5145,-0.1527],['Harry Potter, quai 9¾',51.5320,-0.1233]];
+ const g=L.layerGroup().addTo(map);
+ river=L.polyline(THAMES,{className:'riv',weight:20,lineJoin:'round',lineCap:'round',interactive:false}).addTo(g);
+ PARKS.forEach(p=>{if(p.p)L.polygon(p.p,{stroke:false,className:'prk',fillOpacity:1,interactive:false}).addTo(g)});
+ L.polyline([[51.5080,-0.1745],[51.5070,-0.1700],[51.5055,-0.1660],[51.5050,-0.1640]],{className:'riv',weight:6,lineCap:'round',interactive:false}).addTo(g);
+ L.polyline([[51.5027,-0.1395],[51.5038,-0.1350],[51.5042,-0.1305]],{className:'riv',weight:5,lineCap:'round',interactive:false}).addTo(g);
+ const roads=ROADS.map(r=>L.polyline(r[1],{className:'rd',weight:5,lineJoin:'round',lineCap:'round',interactive:false}).addTo(g));
+ BRIDGES.forEach(b=>roads.push(L.polyline(b,{className:'rd',weight:5,lineCap:'butt',interactive:false}).addTo(g)));
+ const tube=LINES.map(l=>L.polyline(l[2].split(' ').map(k=>ST[k].slice(0,2)),{color:l[1],weight:3,opacity:.55,lineJoin:'round',interactive:false}).addTo(g));
+ const lbl=(ll,t,cls)=>L.marker(ll,{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="lbl ${cls}">${esc(t)}</div>`,iconSize:null})}).addTo(g);
+ Object.values(ST).forEach(s=>L.marker([s[0],s[1]],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="stn"><i></i><span class="lbl s">${esc(s[2])}</span></div>`,iconSize:[10,10],iconAnchor:[5,5]})}).addTo(g));
+ HOODS.forEach(h=>lbl([h[1],h[2]],h[0],'hood'));
+ MON.forEach(m=>L.marker([m[1],m[2]],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<div class="mon"><i></i><span class="lbl m">${esc(m[0])}</span></div>`,iconSize:[10,10],iconAnchor:[5,5]})}).addTo(g));
+ PARKS.forEach(p=>lbl(p.ll,p.n,'park'));
+ ROADS.forEach(r=>{const p=r[1];const m=p[Math.floor(p.length/2)];const a=p[Math.max(0,Math.floor(p.length/2)-1)];lbl(p.length>2?m:[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2],r[0],'road')});
+ [[51.4870,-0.1300],[51.5092,-0.1030],[51.4870,-0.2200],[51.5040,-0.0480]].forEach(ll=>lbl(ll,'Tamise','big'));
+ const fit=()=>{const z=map.getZoom();const mpp=meters(z);river.setStyle({weight:Math.max(5,Math.round(230/mpp))});roads.forEach(r=>r.setStyle({weight:z>=16?10:z>=15?7:z>=14?5:z>=13?3:2}));tube.forEach(t=>t.setStyle({weight:z>=15?4:z>=13?3:2,opacity:z>=16?.35:.55}));map.getContainer().dataset.z=z>=16?'16':z>=15?'15':z>=14?'14':z>=13?'13':'12'};
+ map.on('zoomend',fit);fit();
+}
+function pinHtml(s,i,d,state){return `<div class="pin${s.noel?' noel':''}${state}" style="--c:var(--d${d})">${s.noel?TREE:i+1}</div>`}
+function drawRoutes(){
+ if(layer)layer.remove();layer=L.layerGroup().addTo(map);markers={};
+ const order=[0,1,2].filter(d=>d!==day).concat(day);
+ order.forEach(d=>{const list=S.filter(x=>x.d===d);const on=d===day;const c=color(d);
+  list.forEach((s,i)=>{const p=pathOf(s,i,list);if(!p)return;
+   if(on)L.polyline(p,{color:'#fff',weight:9,opacity:.9,lineJoin:'round',interactive:false}).addTo(layer);
+   L.polyline(p,{color:c,weight:on?5:3,opacity:on?(done[s.id]?.45:1):.3,dashArray:s.mode==='tube'?'8 8':null,lineJoin:'round',interactive:false}).addTo(layer)});
+  list.forEach((s,i)=>{const st=on?(done[s.id]?' done':''):' dim';
+   const m=L.marker(s.ll,{zIndexOffset:on?1000+i:0,keyboard:on,icon:L.divIcon({className:'',html:pinHtml(s,i,d,st),iconSize:[30,30],iconAnchor:[15,15]})}).addTo(layer);
+   if(on){m.bindPopup(`<b>${esc(s.n)}</b>${s.t?`<br>${hhmm(s.t)}`:''}<br><a href="${gmaps(s)}" target="_blank" rel="noopener">Y aller</a>`);m.on('click',()=>highlight(s.id,true));markers[s.id]=m}
+   else m.on('click',()=>{day=d;render(true)});
+  })});
+}
+function fitDay(){const pts=[];S.filter(x=>x.d===day).forEach((s,i,arr)=>{const p=pathOf(s,i,arr);(p||[s.ll]).forEach(q=>pts.push(q))});map.fitBounds(pts,{padding:[30,30],maxZoom:16})}
+function highlight(id,scroll){document.querySelectorAll('.stop.hl').forEach(e=>e.classList.remove('hl'));const el=document.getElementById('st-'+id);if(!el)return;el.classList.add('hl');if(scroll)el.scrollIntoView({behavior:'smooth',block:'center'})}
+function focusStop(id){const s=S.find(x=>x.id===id);if(!s||!map)return;map.flyTo(s.ll,Math.max(map.getZoom(),16),{duration:.6});const m=markers[id];if(m)setTimeout(()=>m.openPopup(),650);highlight(id,false);if(window.innerWidth<900)window.scrollTo({top:0,behavior:'smooth'})}
+function render(refit){renderTabs();renderPanel();if(map){drawRoutes();if(refit)fitDay()}}
+render(false);
+const HOSTED=!!window.LDN_HOSTED;
+let me=null,meAcc=null,watching=false,firstFix=true;
+function locate(btn){if(!navigator.geolocation){btn.textContent='GPS indisponible';return}
+ btn.textContent='Recherche…';firstFix=true;
+ if(watching){return}
+ watching=true;
+ navigator.geolocation.watchPosition(pos=>{const ll=[pos.coords.latitude,pos.coords.longitude];const acc=pos.coords.accuracy;
+  if(!me){me=L.marker(ll,{zIndexOffset:3000,keyboard:false,icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[20,20],iconAnchor:[10,10]})}).addTo(map);meAcc=L.circle(ll,{radius:acc,className:'meacc',weight:1,interactive:false}).addTo(map)}
+  else{me.setLatLng(ll);meAcc.setLatLng(ll).setRadius(acc)}
+  const kmL=Math.round(dist(ll,[51.5074,-0.1278])/1000);btn.textContent=kmL>30?`Moi · à ${kmL} km de Londres`:'Me centrer';
+  if(firstFix){firstFix=false;map.flyTo(ll,kmL>30?Math.min(map.getZoom(),8):16,{duration:.8})}
+ },err=>{watching=false;btn.textContent=err.code===1?'GPS refusé (réglages)':'GPS introuvable'},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+}
+function startMap(){if(!window.L){document.getElementById('map').innerHTML='<p style="padding:16px">La carte n’a pas pu se charger. Le programme ci-dessous reste utilisable.</p>';return}
+ map=L.map('map',HOSTED?{zoomControl:true,attributionControl:true,minZoom:4,maxZoom:19,zoomSnap:.5}:{zoomControl:true,attributionControl:false,minZoom:11,maxZoom:18,zoomSnap:.5,maxBounds:[[51.40,-0.36],[51.62,0.12]]});
+ map.setView([51.507,-0.13],13);
+ if(HOSTED){const dark=matchMedia('(prefers-color-scheme: dark)').matches;L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/${dark?'dark_all':'voyager'}/{z}/{x}/{y}{r}.png`,{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap · © CARTO'}).addTo(map)}else base();
+ drawRoutes();fitDay();
+ const C=L.Control.extend({options:{position:'topright'},onAdd(){const d=L.DomUtil.create('div','mapbtns');d.innerHTML=(HOSTED?'<button data-v="me" class="mebtn">Où suis-je ?</button>':'')+'<button data-v="day">Tout le jour</button><button data-v="all">Tout Londres</button>';L.DomEvent.disableClickPropagation(d);d.addEventListener('click',e=>{const t=e.target.closest('button');const v=t&&t.dataset.v;if(v==='day')fitDay();if(v==='all')map.fitBounds([[51.475,-0.215],[51.535,-0.055]]);if(v==='me'){if(me&&!firstFix)map.flyTo(me.getLatLng(),Math.max(map.getZoom(),15),{duration:.6});locate(t)}});return d}});
+ new C().addTo(map)}
+startMap();
+setInterval(()=>{const w=document.querySelector('.next .when');const n=nextStop(S.filter(x=>x.d===day));if(w&&n&&n.when)w.textContent=n.when},30000);
+}
+</script>
+
+</body></html>
