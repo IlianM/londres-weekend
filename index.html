@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="apple-mobile-web-app-capable" content="yes">
 </head><body>
 <title>Londres, 4–6 décembre</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -990,7 +990,7 @@ function locate(btn){if(!navigator.geolocation){btn.textContent='GPS indisponibl
 function startMap(){if(!window.L){document.getElementById('map').innerHTML='<p style="padding:16px">La carte n’a pas pu se charger. Le programme ci-dessous reste utilisable.</p>';return}
  map=L.map('map',HOSTED?{zoomControl:true,attributionControl:true,minZoom:4,maxZoom:19,zoomSnap:.5}:{zoomControl:true,attributionControl:false,minZoom:11,maxZoom:18,zoomSnap:.5,maxBounds:[[51.40,-0.36],[51.62,0.12]]});
  map.setView([51.507,-0.13],13);
- if(HOSTED){const dark=matchMedia('(prefers-color-scheme: dark)').matches;L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/${dark?'dark_all':'voyager'}/{z}/{x}/{y}{r}.png`,{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap · © CARTO'}).addTo(map)}else base();
+ if(HOSTED){let ok=0,bad=0,fell=false;const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);tl.on('tileload',()=>ok++);tl.on('tileerror',()=>{bad++;if(!fell&&ok===0&&bad>=6){fell=true;map.removeLayer(tl);base();drawRoutes()}})}else base();
  drawRoutes();fitDay();
  const C=L.Control.extend({options:{position:'topright'},onAdd(){const d=L.DomUtil.create('div','mapbtns');d.innerHTML=(HOSTED?'<button data-v="me" class="mebtn">Où suis-je ?</button>':'')+'<button data-v="day">Tout le jour</button><button data-v="all">Tout Londres</button>';L.DomEvent.disableClickPropagation(d);d.addEventListener('click',e=>{const t=e.target.closest('button');const v=t&&t.dataset.v;if(v==='day')fitDay();if(v==='all')map.fitBounds([[51.475,-0.215],[51.535,-0.055]]);if(v==='me'){if(me&&!firstFix)map.flyTo(me.getLatLng(),Math.max(map.getZoom(),15),{duration:.6});locate(t)}});return d}});
  new C().addTo(map)}
