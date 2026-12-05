@@ -728,6 +728,12 @@ details.info summary{font-weight:800;font-size:18px;cursor:pointer}
 details.info li{margin:6px 0}
 .reset{margin-top:12px;font:inherit;font-size:14px;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--mute);cursor:pointer}
 .legend{font-size:13px;color:var(--mute);margin:10px 0 0}
+.grp{margin:26px 0 10px;border-top:1px solid var(--line);padding-top:14px}
+.grp h2{margin:0;font-size:19px}.grp p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.line.idea .stop::before{background:none;border-left:3px dashed var(--c);width:0;left:72px}
+.line.idea .dot{border-style:dashed;font-size:14px}
+.go a.book{background:var(--c);border-color:var(--c);color:#fff}
+.pin.idea{border-style:dashed}
 .pin{width:30px;height:30px;border-radius:50%;background:#fff;border:5px solid var(--c);display:grid;place-items:center;font:800 12px/1 "Hanken Grotesk",sans-serif;color:#14181f;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .pin.noel{background:var(--noel);border-color:#fff;color:#fff}
 .pin.noel svg{width:15px;height:15px}
@@ -788,8 +794,12 @@ const TREE='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor
 const DAYS=[
  {key:'ven',short:'Ven',date:'2026-12-04',title:'Vendredi 4 décembre',sub:'South Kensington → Notting Hill → Regent Street'},
  {key:'sam',short:'Sam',date:'2026-12-05',title:'Samedi 5 décembre',sub:'Regent Street → Bloomsbury → Westminster → St James’s'},
- {key:'dim',short:'Dim',date:'2026-12-06',title:'Dimanche 6 décembre',sub:'La City → Tower Bridge → London Bridge'}
+ {key:'dim',short:'Dim',date:'2026-12-06',title:'Dimanche 6 décembre',sub:'La City → Tower Bridge → London Bridge, et idées autour'}
 ];
+const GRP={
+ matin:{d:2,before:1,title:'Idées · dimanche matin près de Leyton',sub:'Au choix, avant le parcours de la City. Les lieux ne sont pas reliés : utilisez « Y aller » pour le trajet en transports.'},
+ luton:{d:2,title:'Idées · en route vers l’aéroport de Luton',sub:'Au choix, sur le chemin de l’avion. Gardez de la marge : se présenter à Luton environ 2 h avant le vol.'}
+};
 // via = points intermédiaires depuis l'étape précédente, mode tube = trajet en métro conseillé
 const S=[
  {d:0,id:'v1',n:'South Kensington',ll:[51.4941,-0.1738],note:['Depuis la station, le tunnel piéton « Museums » mène à l’abri jusqu’au musée.']},
@@ -812,13 +822,20 @@ const S=[
  {d:1,id:'s12',n:'Buckingham Palace',ll:[51.5014,-0.1410],via:[[51.5030,-0.1380],[51.5021,-0.1402]],note:['La relève de la garde n’a pas lieu tous les jours en hiver : voir le calendrier sur householddivision.org.uk.']},
  {d:1,id:'s13',n:'Green Park',ll:[51.5045,-0.1440],via:[[51.5028,-0.1420]],note:['Station Green Park juste au nord du parc (lignes Jubilee, Piccadilly, Victoria) pour rentrer.']},
 
+ {d:2,id:'m1',grp:'matin',n:'Columbia Road Flower Market',ll:[51.5294,-0.0699],addr:'Columbia Rd, London E2 7RG',note:['Marché aux fleurs du dimanche uniquement, environ 8h-15h. Le plus agréable avant 10h, ensuite c’est très bondé.','Petites boutiques et cafés tout le long de la rue, sapins et couronnes de Noël en décembre.','Depuis Leyton : métro Central jusqu’à Bethnal Green (environ 10 min), puis 15 min à pied. Ou Overground jusqu’à Hoxton.']},
+ {d:2,id:'m2',grp:'matin',n:'Brick Lane · Spitalfields',ll:[51.5216,-0.0717],addr:'Brick Lane, London E1 6QL',note:['À 10 min à pied au sud de Columbia Road : les deux se font bien ensemble.','Le dimanche : Sunday UpMarket (Old Truman Brewery), stands de nourriture, street art dans les rues autour. Les bagels de Beigel Bake (n°159) sont ouverts 24h/24.','Old Spitalfields Market (couvert) est au bout, près de la station Liverpool Street : pratique pour enchaîner sur la City (Bank, 15 min à pied).']},
+ {d:2,id:'m3',grp:'matin',n:'Queen Elizabeth Olympic Park · ArcelorMittal Orbit',ll:[51.5383,-0.0130],addr:'Queen Elizabeth Olympic Park, London E20 2AD',note:['Tout près de Leyton : métro Central, 1 arrêt jusqu’à Stratford, puis 10 min à pied à travers le centre commercial Westfield.','Le parc olympique est gratuit. L’Orbit (tour rouge) est payant, avec vue sur tout Londres et un toboggan géant : horaires d’hiver réduits, vérifier et réserver sur arcelormittalorbit.com.','Le stade olympique et le centre aquatique sont à côté.']},
+ {d:2,id:'m4',grp:'matin',n:'Walthamstow Wetlands',ll:[51.5838,-0.0597],addr:'2 Forest Rd, London N17 9NH',note:['Grande réserve naturelle gratuite autour de réservoirs : oiseaux, promenade calme au bord de l’eau.','Accès : station Tottenham Hale (ligne Victoria), puis 15 min à pied. Depuis Leyton, environ 30-40 min en bus ou métro.','En hiver, horaires réduits (ouverture vers 9h30, fermeture vers 16h, à vérifier). Café sur place.']},
  {d:2,id:'d1',n:'La City · Bank',ll:[51.5135,-0.0889],note:['Le dimanche la City est presque vide : parfait pour photographier les gratte-ciels (Gherkin, Walkie-Talkie).','Métro : Bank ou Monument.']},
  {d:2,id:'d2',n:'Leadenhall Market',ll:[51.5128,-0.0835],via:[[51.5133,-0.0870],[51.5130,-0.0850]],note:['Galeries victoriennes décorées pour Noël. Le week-end la plupart des boutiques sont fermées, mais on peut traverser.']},
  {d:2,id:'d3',n:'St Katharine Docks',ll:[51.5067,-0.0717],via:[[51.5120,-0.0810],[51.5105,-0.0790],[51.5100,-0.0765],[51.5085,-0.0740],[51.5075,-0.0725]],note:['Petit détour autour du port de plaisance, calme, avec des cafés autour du bassin.','La Tour de Londres est juste à côté.']},
  {d:2,id:'d4',n:'Tower Bridge',ll:[51.5055,-0.0754],via:[[51.5068,-0.0740],[51.5062,-0.0752]],note:['Traverser à pied est gratuit. Les heures de levée du pont sont sur towerbridge.org.uk.']},
  {d:2,id:'d5',n:'Christmas by the River',noel:1,ll:[51.5057,-0.0840],via:[[51.5040,-0.0757],[51.5045,-0.0775],[51.5052,-0.0805]],note:['Marché de Noël gratuit le long de la Tamise, entre Tower Bridge et London Bridge.']},
  {d:2,id:'d6',n:'London Bridge',ll:[51.5079,-0.0877],via:[[51.5062,-0.0865],[51.5070,-0.0876]],note:['Vue sur Tower Bridge d’un côté et sur le Shard juste derrière.']},
- {d:2,id:'d7',n:'Borough Market',ll:[51.5055,-0.0910],via:[[51.5060,-0.0880],[51.5056,-0.0895]],note:['Marché alimentaire. Le dimanche il ferme plus tôt (vers 16h, à vérifier) : ne pas arriver trop tard.']}
+ {d:2,id:'d7',n:'Borough Market',ll:[51.5055,-0.0910],via:[[51.5060,-0.0880],[51.5056,-0.0895]],note:['Marché alimentaire. Le dimanche il ferme plus tôt (vers 16h, à vérifier) : ne pas arriver trop tard.']},
+ {d:2,id:'l1',grp:'luton',n:'Warner Bros. Studio Tour · Harry Potter',ll:[51.6905,-0.4183],addr:'Studio Tour Drive, Leavesden WD25 7LR',link:{u:'https://www.wbstudiotour.co.uk/tickets/',t:'Réserver les billets (site officiel)'},note:['Billets uniquement en ligne et à l’avance, aucune vente sur place. Adulte : 58,50 £. Les créneaux du jour même sont souvent complets : vérifier tout de suite.','En décembre : décor « Hogwarts in the Snow » (Poudlard sous la neige).','Accès : train London Euston → Watford Junction (environ 20 min), puis navette gratuite pour les porteurs de billet (15 min, au moins toutes les 30 min). Arriver 20 min avant l’heure du billet.','Prévoir 3 à 4 h de visite. Ensuite, Luton n’est pas en ligne directe : environ 35-40 min en taxi, plus de 1 h en transports.']},
+ {d:2,id:'l2',grp:'luton',n:'St Albans · cathédrale',ll:[51.7505,-0.3422],addr:'Sumpter Yard, St Albans AL1 1BY',note:['À environ 20 min de Luton : train Thameslink St Albans City ↔ Luton Airport Parkway (environ 15 min), puis la navette DART jusqu’au terminal (5 min).','Depuis Londres : Thameslink direct depuis St Pancras ou Farringdon, environ 20-35 min.','Cathédrale à 15 min à pied de la gare, entrée gratuite (dimanche : offices le matin, visite plutôt l’après-midi). Rues anciennes et pubs autour.']},
+ {d:2,id:'l3',grp:'luton',n:'St Albans · ruines romaines de Verulamium',ll:[51.7514,-0.3549],addr:'St Michael’s St, St Albans AL3 4SW',note:['10 min à pied depuis la cathédrale, en traversant le parc de Verulamium et son lac.','Dans le parc : vestiges du mur romain et l’hypocauste (mosaïque romaine, gratuit).','Verulamium Museum : ouvert tous les jours 10h-16h (dernière entrée 15h30), adulte 10 £.','Juste à côté, Ye Olde Fighting Cocks, l’un des plus vieux pubs d’Angleterre.']}
 ];
 const INFO=['Métro et bus : pas de ticket, on paie en sans contact (carte bancaire ou téléphone). Chacun sa propre carte ; le prix est plafonné par jour automatiquement.','En traversant, regarder à droite d’abord (« LOOK RIGHT » est écrit au sol).','Urgences : 999 (le 112 marche aussi).','Les grands musées (Natural History Museum, British Museum, National Gallery) sont gratuits, avec toilettes gratuites.','Il fait nuit vers 16h début décembre.','Au restaurant, le service (12,5 %) est souvent déjà sur l’addition.','Prises électriques anglaises : prévoir un adaptateur.'];
 
@@ -834,7 +851,10 @@ const hhmm=t=>t?t.replace(':','h'):'';
 const dist=(a,b)=>{const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const pathOf=(s,i,arr)=>{const prev=arr[i-1];if(!prev)return null;return [prev.ll,...(s.via||[]),s.ll]};
 const legText=(s,i,arr)=>{const p=pathOf(s,i,arr);if(!p)return '';if(s.mode==='tube')return 'Métro conseillé';let m=0;for(let k=1;k<p.length;k++)m+=dist(p[k-1],p[k]);const min=Math.max(2,Math.round(m*1.15/75));return `≈ ${min} min à pied · ${(m*1.15/1000).toFixed(1).replace('.',',')} km`};
-const gmaps=s=>`https://www.google.com/maps/dir/?api=1&destination=${s.ll[0]},${s.ll[1]}&travelmode=walking`;
+const gmaps=s=>`https://www.google.com/maps/dir/?api=1&destination=${s.ll[0]},${s.ll[1]}&travelmode=${s.grp?'transit':'walking'}`;
+const route=d=>S.filter(x=>x.d===d&&!x.grp);
+const ideas=(d,g)=>S.filter(x=>x.d===d&&x.grp===g);
+const ideaLabel=s=>{const all=S.filter(x=>x.d===s.d&&x.grp);return String.fromCharCode(65+all.indexOf(s))};
 const cmap=s=>`https://citymapper.com/directions?endcoord=${s.ll[0]},${s.ll[1]}&endname=${encodeURIComponent(s.n)}`;
 
 // ---------- liste ----------
@@ -842,22 +862,25 @@ const tabs=document.getElementById('tabs'),panel=document.getElementById('panel'
 function renderTabs(){tabs.innerHTML=DAYS.map((x,i)=>`<button class="tab" role="tab" style="--c:var(--d${i})" aria-selected="${i===day}" data-d="${i}">${x.short} <span>${x.date.slice(8)}</span></button>`).join('')}
 tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;day=+b.dataset.d;try{history.replaceState(null,'','#'+DAYS[day].key)}catch(er){}render(true)});
 function nextStop(list){const now=ldnNow();const todayIdx=DAYS.findIndex(x=>x.date===now.date);const s=list.find(x=>!done[x.id]);if(!s)return null;let when='';if(s.t&&todayIdx===day){const [h,m]=s.t.split(':').map(Number);const diff=h*60+m-now.min;when=diff>0?(diff>=60?`dans ${Math.floor(diff/60)}h${String(diff%60).padStart(2,'0')}`:`dans ${diff} min`):(diff>-30?'maintenant':'en retard ?')}else if(s.t)when=hhmm(s.t);return{s,when}}
-function renderPanel(){const list=S.filter(x=>x.d===day);const D=DAYS[day];const n=nextStop(list);const nb=list.filter(x=>done[x.id]).length;
+function renderPanel(){const list=route(day);const D=DAYS[day];const n=nextStop(list);const nb=list.filter(x=>done[x.id]).length;
 panel.style.setProperty('--c',`var(--d${day})`);
 panel.innerHTML=`${n?`<div class="next" style="--c:var(--d${day})"><div><small>Prochaine étape</small><b>${esc(n.s.n)}</b></div>${n.when?`<div class="when">${esc(n.when)}</div>`:''}</div>`:`<div class="next" style="--c:var(--d${day})"><div><small>Journée terminée</small><b>Tout est coché, bravo</b></div></div>`}
 <div class="dayhead"><h2>${D.title}</h2><span>${nb}/${list.length} faits</span></div>
-<ol class="line">${list.map((s,i)=>`<li class="stop${done[s.id]?' done':''}${s.mode==='tube'?' tube':''}" id="st-${s.id}">
+${grpHtml('before')}<ol class="line">${list.map((s,i)=>stopHtml(s,i,list)).join('')}</ol>
+<p class="legend">Trait plein : à pied · pointillés : métro. Les trajets sont tracés à la main, à quelques dizaines de mètres près : pour vous guider pas à pas, utilisez « Y aller ».</p>
+${grpHtml('after')}
+<details class="info"><summary>Infos pratiques</summary><ul>${INFO.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
+<button class="reset" id="reset">Décocher toute la journée</button>`}
+function grpHtml(pos){return Object.entries(GRP).filter(([k,g])=>g.d===day&&(pos==='before')===!!g.before).map(([k,g])=>`<div class="grp"><h2>${esc(g.title)}</h2><p>${esc(g.sub)}</p></div><ol class="line idea">${ideas(day,k).map((s,i,arr)=>stopHtml(s,i,arr)).join('')}</ol>`).join('')}
+function stopHtml(s,i,list){return `<li class="stop${done[s.id]?' done':''}${s.mode==='tube'?' tube':''}" id="st-${s.id}">
 <div class="time">${hhmm(s.t)}</div>
-<button class="dot${s.noel?' noel':''}" data-fly="${s.id}" aria-label="Voir sur la carte">${s.noel?TREE:i+1}</button>
-<div class="body">${i?`<div class="leg">${esc(legText(s,i,list))}</div>`:''}
+<button class="dot${s.noel?' noel':''}" data-fly="${s.id}" aria-label="Voir sur la carte">${s.noel?TREE:s.grp?ideaLabel(s):i+1}</button>
+<div class="body">${i&&!s.grp?`<div class="leg">${esc(legText(s,i,list))}</div>`:''}
 <div class="name"><h3 data-fly="${s.id}">${s.noel?'<span class="tag">Marché de Noël</span>':''}${s.opt?'<span class="tag opt">Option</span>':''}${esc(s.n)}</h3><button class="chk" data-chk="${s.id}" aria-pressed="${!!done[s.id]}">${done[s.id]?'✓ Fait':'Fait'}</button></div>
 ${s.addr?`<div class="leg">${esc(s.addr)}</div>`:''}
 <div class="note"><ul>${s.note.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
-<div class="go"><a href="${gmaps(s)}" target="_blank" rel="noopener">Y aller · Google Maps</a><a href="${cmap(s)}" target="_blank" rel="noopener">Citymapper</a></div>
-</div></li>`).join('')}</ol>
-<p class="legend">Trait plein : à pied · pointillés : métro. Les trajets sont tracés à la main, à quelques dizaines de mètres près : pour vous guider pas à pas, utilisez « Y aller ».</p>
-<details class="info"><summary>Infos pratiques</summary><ul>${INFO.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
-<button class="reset" id="reset">Décocher toute la journée</button>`}
+<div class="go">${s.link?`<a class="book" href="${esc(s.link.u)}" target="_blank" rel="noopener">${esc(s.link.t)}</a>`:''}<a href="${gmaps(s)}" target="_blank" rel="noopener">Y aller · Google Maps</a><a href="${cmap(s)}" target="_blank" rel="noopener">Citymapper</a></div>
+</div></li>`}
 panel.addEventListener('click',e=>{const c=e.target.closest('[data-chk]');if(c){const id=c.dataset.chk;if(done[id])delete done[id];else done[id]=1;save();render(false);return}
 const f=e.target.closest('[data-fly]');if(f){focusStop(f.dataset.fly);return}
 if(e.target.id==='reset'){S.filter(x=>x.d===day).forEach(x=>delete done[x.id]);save();render(false)}});
@@ -955,21 +978,21 @@ function base(){
  const fit=()=>{const z=map.getZoom();const mpp=meters(z);river.setStyle({weight:Math.max(5,Math.round(230/mpp))});roads.forEach(r=>r.setStyle({weight:z>=16?10:z>=15?7:z>=14?5:z>=13?3:2}));tube.forEach(t=>t.setStyle({weight:z>=15?4:z>=13?3:2,opacity:z>=16?.35:.55}));map.getContainer().dataset.z=z>=16?'16':z>=15?'15':z>=14?'14':z>=13?'13':'12'};
  map.on('zoomend',fit);fit();
 }
-function pinHtml(s,i,d,state){return `<div class="pin${s.noel?' noel':''}${state}" style="--c:var(--d${d})">${s.noel?TREE:i+1}</div>`}
+function pinHtml(s,i,d,state){return `<div class="pin${s.noel?' noel':''}${s.grp?' idea':''}${state}" style="--c:var(--d${d})">${s.noel?TREE:s.grp?ideaLabel(s):i+1}</div>`}
 function drawRoutes(){
  if(layer)layer.remove();layer=L.layerGroup().addTo(map);markers={};
  const order=[0,1,2].filter(d=>d!==day).concat(day);
- order.forEach(d=>{const list=S.filter(x=>x.d===d);const on=d===day;const c=color(d);
+ order.forEach(d=>{const list=route(d);const all=list.concat(S.filter(x=>x.d===d&&x.grp));const on=d===day;const c=color(d);
   list.forEach((s,i)=>{const p=pathOf(s,i,list);if(!p)return;
    if(on)L.polyline(p,{color:'#fff',weight:9,opacity:.9,lineJoin:'round',interactive:false}).addTo(layer);
    L.polyline(p,{color:c,weight:on?5:3,opacity:on?(done[s.id]?.45:1):.3,dashArray:s.mode==='tube'?'8 8':null,lineJoin:'round',interactive:false}).addTo(layer)});
-  list.forEach((s,i)=>{const st=on?(done[s.id]?' done':''):' dim';
+  all.forEach((s,i)=>{const st=on?(done[s.id]?' done':''):' dim';
    const m=L.marker(s.ll,{zIndexOffset:on?1000+i:0,keyboard:on,icon:L.divIcon({className:'',html:pinHtml(s,i,d,st),iconSize:[30,30],iconAnchor:[15,15]})}).addTo(layer);
    if(on){m.bindPopup(`<b>${esc(s.n)}</b>${s.t?`<br>${hhmm(s.t)}`:''}<br><a href="${gmaps(s)}" target="_blank" rel="noopener">Y aller</a>`);m.on('click',()=>highlight(s.id,true));markers[s.id]=m}
    else m.on('click',()=>{day=d;render(true)});
   })});
 }
-function fitDay(){const pts=[];S.filter(x=>x.d===day).forEach((s,i,arr)=>{const p=pathOf(s,i,arr);(p||[s.ll]).forEach(q=>pts.push(q))});map.fitBounds(pts,{padding:[30,30],maxZoom:16})}
+function fitDay(){const pts=[];route(day).forEach((s,i,arr)=>{const p=pathOf(s,i,arr);(p||[s.ll]).forEach(q=>pts.push(q))});map.fitBounds(pts,{padding:[30,30],maxZoom:16})}
 function highlight(id,scroll){document.querySelectorAll('.stop.hl').forEach(e=>e.classList.remove('hl'));const el=document.getElementById('st-'+id);if(!el)return;el.classList.add('hl');if(scroll)el.scrollIntoView({behavior:'smooth',block:'center'})}
 function focusStop(id){const s=S.find(x=>x.id===id);if(!s||!map)return;map.flyTo(s.ll,Math.max(map.getZoom(),16),{duration:.6});const m=markers[id];if(m)setTimeout(()=>m.openPopup(),650);highlight(id,false);if(window.innerWidth<900)window.scrollTo({top:0,behavior:'smooth'})}
 function render(refit){renderTabs();renderPanel();if(map){drawRoutes();if(refit)fitDay()}}
@@ -995,7 +1018,7 @@ function startMap(){if(!window.L){document.getElementById('map').innerHTML='<p s
  const C=L.Control.extend({options:{position:'topright'},onAdd(){const d=L.DomUtil.create('div','mapbtns');d.innerHTML=(HOSTED?'<button data-v="me" class="mebtn">Où suis-je ?</button>':'')+'<button data-v="day">Tout le jour</button><button data-v="all">Tout Londres</button>';L.DomEvent.disableClickPropagation(d);d.addEventListener('click',e=>{const t=e.target.closest('button');const v=t&&t.dataset.v;if(v==='day')fitDay();if(v==='all')map.fitBounds([[51.475,-0.215],[51.535,-0.055]]);if(v==='me'){if(me&&!firstFix)map.flyTo(me.getLatLng(),Math.max(map.getZoom(),15),{duration:.6});locate(t)}});return d}});
  new C().addTo(map)}
 startMap();
-setInterval(()=>{const w=document.querySelector('.next .when');const n=nextStop(S.filter(x=>x.d===day));if(w&&n&&n.when)w.textContent=n.when},30000);
+setInterval(()=>{const w=document.querySelector('.next .when');const n=nextStop(route(day));if(w&&n&&n.when)w.textContent=n.when},30000);
 }
 </script>
 
